@@ -26,7 +26,7 @@ def main():
                 IDURL += "?xml=1"
             else:
                 IDURL += "/?xml=1"
-            xml = requests.get(IDURL, HEADERS, timeout=30).text
+            xml = requests.get(IDURL, headers=HEADERS, timeout=30).text
             match = re.search(r"<steamID64>(\d+)</steamID64>", xml)
             if match:
                 steam_id = match.group(1)
@@ -42,6 +42,24 @@ def main():
 
     items = request.json()["response"]["items"]
     app_ids = [item["appid"] for item in items]
+    games_dict = {}
+    for i in range(0, len(app_ids), 50):  # chunks of 50 keep the URL short
+        payload = {
+            "ids": [{"appid": app_id} for app_id in app_ids[i : i + 50]],
+            "context": {"country_code": "US", "language": "english", "steam_realm": 1},
+            "data_request": {"include_basic_info": True},
+        }
+        r = requests.get(
+            "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/",
+            params={"input_json": json.dumps(payload)},
+            timeout=30,
+        )
+        r.raise_for_status()
+        for item in r.json()["response"].get("store_items", []):
+            if item.get("name"):
+                games_dict[item["appid"]] = item["name"]
+    games = list(games_dict.values())
+    print(len(games), games)
 
 
 if __name__ == "__main__":
