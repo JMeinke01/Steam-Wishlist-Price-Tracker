@@ -1,0 +1,1 @@
+This project is intended to take a user's Steam profile/wishlist, and then parse their wishlist to determine the best prices for the games the currently have on their wishlist. Private profiles **will not** work.
