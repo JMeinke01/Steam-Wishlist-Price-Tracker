@@ -1,3 +1,7 @@
+import requests
+import re
+
+
 def main():
     prefix_profile = "https://steamcommunity.com/id/"
     prefix_wishlist = "https://store.steampowered.com/wishlist/id/"
@@ -18,7 +22,25 @@ def main():
             break
         else:
             print("malformed input\n")
-    steam_wishlist = prefix_wishlist + steam_user
+
+    URL = prefix_wishlist + steam_user
+
+    HEADERS = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
+            " Chrome/151.0.0.0 Safari/537.36"
+        )
+    }
+
+    response = requests.get(URL, headers=HEADERS, timeout=90)
+    response.raise_for_status()
+    html = response.text
+
+    games = re.findall(
+        r'<a[^>]*href="https://store\.steampowered\.com/app/\d+/[^"]*"[^>]*>([^<]+)</a>',
+        html,
+    )
+    print(games)
 
 
 if __name__ == "__main__":
