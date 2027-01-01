@@ -5,7 +5,6 @@ import json
 
 def main():
     prefix_profile = "https://steamcommunity.com/id/"
-    # prefix_wishlist = "https://store.steampowered.com/wishlist/id/"
     steam_id = ""
     HEADERS = {
         "User-Agent": (
@@ -42,7 +41,10 @@ def main():
 
     items = request.json()["response"]["items"]
     app_ids = [item["appid"] for item in items]
+
+    # `games_dict` is a dictionary where game names are the keys and a list of records (platform and price pairs) are the values
     games_dict = {}
+    curr_platform = "Steam"
     for i in range(0, len(app_ids), 50):  # chunks of 50 keep the URL short
         payload = {
             "ids": [{"appid": app_id} for app_id in app_ids[i : i + 50]],
@@ -56,10 +58,18 @@ def main():
         )
         r.raise_for_status()
         for item in r.json()["response"].get("store_items", []):
+            name = item.get("name")
+
+            # Check if the game is purchaseable
+            option = item.get("best_purchase_option")
+            if option and "formatted_final_price" in option:
+                best_price = option["formatted_final_price"]
+            else:
+                best_price = "Game not currently available"
             if item.get("name"):
-                games_dict[item["appid"]] = item["name"]
-    games = list(games_dict.values())
-    print(len(games), games)
+                games_dict[name] = [(curr_platform, best_price)]
+    # games = list(games_dict.values())
+    print(len(games_dict), games_dict)
 
 
 if __name__ == "__main__":
